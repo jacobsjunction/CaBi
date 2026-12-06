@@ -26,8 +26,7 @@ import dask.dataframe as dd
 from glob import glob
 from dask.diagnostics import ProgressBar
 from dask_sql import Context
-
-main_dir = r'C:\path\to\capital_bikeshare_data'
+from config import RAW_DIR
 
 # Create a dictionary that maps the old column names to the new column names
 column_map = {'Start date': 'started_at', 'End date': 'ended_at', 
@@ -56,7 +55,7 @@ def rename_columns(df, file_date):
     return df
 
 # Use the glob function to get a list of all the CSV files in the main directory
-cabi_files = glob(os.path.join(main_dir, 'csv', '*.csv'))
+cabi_files = glob(os.path.join(RAW_DIR, 'csv', '*.csv'))
 
 # Use a list comprehension to loop through each CSV file,
 # read it as a Dask dataframe, assign a file date column based
@@ -65,8 +64,8 @@ cabi_files = glob(os.path.join(main_dir, 'csv', '*.csv'))
 # Store the resulting dataframes in a list named cabi_dfs
 
 cabi_dfs = [rename_columns(dd.read_csv(csv, engine='python', dtype='object')
-               .assign(file_date=csv.split('\\')[-1].split('-')[0])
-               .drop_duplicates(), csv.split('\\')[-1].split('-')[0])
+               .assign(file_date=os.path.basename(csv).split('-')[0])
+               .drop_duplicates(), os.path.basename(csv).split('-')[0])
                for csv in cabi_files]
 
 # Append all rows
@@ -85,7 +84,7 @@ def modify_column_name(col):
 # Apply the function to all column names using the map method
 cabi_df.columns = cabi_df.columns.map(modify_column_name)
 
-cabi_df.to_csv(f'{main_dir}\cabi_trips.csv', index=False, single_file=True)
+cabi_df.to_csv(os.path.join(RAW_DIR, 'cabi_trips.csv'), index=False, single_file=True)
 
 # Create a context to register tables
 c = Context()
@@ -153,11 +152,11 @@ with ProgressBar():
     start_cut = start_query.compute()
     
 # Save the dask dataframe to separate csv files using the to_csv() function
-start_cut.to_csv(f'{main_dir}\start_data.csv', index=False)
+start_cut.to_csv(RAW_DIR / 'start_data.csv', index=False)
 
 # Use the ProgressBar() as a context manager around the compute() call
 with ProgressBar():
     end_cut = end_query.compute()
     
 # Save the dask dataframes to separate csv files using the to_csv() function
-end_cut.to_csv(f'{main_dir}\end_data.csv', index=False)
+end_cut.to_csv(RAW_DIR / 'end_data.csv', index=False)

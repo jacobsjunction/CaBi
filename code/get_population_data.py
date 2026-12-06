@@ -16,6 +16,7 @@ import os
 import sys
 import requests
 import pandas as pd
+from config import DATA_DIR
 
 # County FIPS codes: state (2 digits) + county (3 digits).
 # Washington, DC is county 001 of state 11.
@@ -44,4 +45,4 @@ for fips in fips_codes:
 # Convert the list of responses to a pandas dataframe
 df = pd.DataFrame(data_list, columns=['place','pop_2020'])
 
-df.to_csv('population_by_place.csv',index=False)
+df.to_csv(DATA_DIR / 'population_by_place.csv', index=False)

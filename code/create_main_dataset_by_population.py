@@ -19,8 +19,6 @@ Created on Sat Aug 19 12:30:25 2023
 # ['ride_id', 'rideable_type', 'started_at', 'ended_at', 'start_station_name', 
 # 'start_station_id', 'end_station_name', 'end_station_id', 'start_lat', 'start_lng',
 #  'end_lat', 'end_lng', 'member_casual']
-import sys
-sys.path.append(r'C:\path\to\CaBi')
 import cb
 import os
 import pandas as pd
@@ -30,13 +28,10 @@ import datetime
 from glob import glob
 from dask.diagnostics import ProgressBar
 from dask_sql import Context
+from config import RAW_DIR, DATA_DIR, OUTPUT_DIR, FONTS
 
 upd_date =  datetime.date.today().strftime("%Y-%m-%d")
 end_chart_date = '2023-10-31'
-
-main_dir = r'C:\path\to\capital_bikeshare_data'
-
-path = r'C:\path\to\CaBi'
 
 # Create a dictionary that maps the old column names to the new column names
 column_map = {'Start date': 'started_at', 'End date': 'ended_at', 
@@ -65,7 +60,7 @@ def rename_columns(df, file_date):
     return df
 
 # Use the glob function to get a list of all the CSV files in the main directory
-cabi_files = glob(os.path.join(main_dir, 'csv', '*.csv'))
+cabi_files = glob(os.path.join(RAW_DIR, 'csv', '*.csv'))
 
 # Use a list comprehension to loop through each CSV file,
 # read it as a Dask dataframe, assign a file date column based
@@ -74,8 +69,8 @@ cabi_files = glob(os.path.join(main_dir, 'csv', '*.csv'))
 # Store the resulting dataframes in a list named cabi_dfs
 
 cabi_dfs = [rename_columns(dd.read_csv(csv, engine='python', dtype='object')
-               .assign(file_date=csv.split('\\')[-1].split('-')[0])
-               .drop_duplicates(), csv.split('\\')[-1].split('-')[0])
+               .assign(file_date=os.path.basename(csv).split('-')[0])
+               .drop_duplicates(), os.path.basename(csv).split('-')[0])
                for csv in cabi_files]
 
 # Append all rows
@@ -100,7 +95,7 @@ c = Context()
 # Register the dataframe as a table in the context
 c.create_table('df1', cabi_df)
 
-stations_by_location = pd.read_csv('stations_by_location.csv')[['short_name','jurisdiction']]
+stations_by_location = pd.read_csv(DATA_DIR / 'stations_by_location.csv')[['short_name','jurisdiction']]
 stations_by_location['short_name'] = stations_by_location['short_name'].astype(str)
 stations_by_location = stations_by_location.rename(columns={'short_name':'start_station_id'})
 
@@ -151,7 +146,7 @@ result['date'] = pd.to_datetime(dict(year=result.started_at_year, month=result.s
 
 result = result[['date', 'jurisdiction', 'sum_of_rows']]
 
-pop = pd.read_csv(f'{path}\population_by_place.csv')
+pop = pd.read_csv(DATA_DIR / 'population_by_place.csv')
 
 # Split the column on the comma and keep the part before the comma
 # Use the str.split method with maxsplit=1 to limit the number of splits to one
@@ -174,7 +169,7 @@ merged['rider_rate'] = merged['sum_of_rows'] / merged['pop_2020'] * 1000
 
 merged = merged[['date', 'jurisdiction', 'rider_rate']]
 
-merged.to_csv(rf'{path}\ridership_per_capita.csv', index=False)
+merged.to_csv(DATA_DIR / 'ridership_per_capita.csv', index=False)
 
 # Pivot the grouped dataframe to have city as columns and month as index
 df_pivoted = merged.pivot(index='date', columns='jurisdiction', values='rider_rate')
@@ -199,8 +194,7 @@ for col in df_subset.columns:
 ###############################################################################
 # Exhibit 1
 ###############################################################################
-first_exhibit = cb.Exhibit([3,3], normal_font = r'C:\path\to\texgyreheros\texgyreheros-regular.otf', bold_font = r'C:\path\to\texgyreheros\texgyreheros-bold.otf', 
-                     italic_font = r'C:\path\to\texgyreheros\texgyreheros-italic.otf', bold_italic_font = r'C:\path\to\texgyreheros\texgyreheros-bolditalic.otf', h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
+first_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
 first_exhibit.add_exhibit_title("Capital Bikeshare Ridership\n(2019 to present)")
 
 mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
@@ -249,4 +243,4 @@ first_exhibit.add_panel_keylines("panel1", "2020-01-20", 600, ['Washington, D.C.
                                                  '#000000'
                                                  ])
 ###############################################################################
-first_exhibit.save_exhibit(fr'{path}\{upd_date}_cabi_ridership_per_capita.pdf')
+first_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_cabi_ridership_per_capita.pdf'))

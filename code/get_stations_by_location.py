@@ -11,8 +11,7 @@ import pandas as pd
 import numpy as np
 from geopy.geocoders import Nominatim
 from time import sleep
-
-path = r'C:\path\to\CaBi'
+from config import DATA_DIR
 
 # Define a custom function that returns county or city name
 def get_county_or_city(lat, lon):
@@ -55,4 +54,4 @@ df.jurisdiction.value_counts()
 
 df.jurisdiction.value_counts().sum() # 737 stations
 
-df.to_csv(r'{path}\stations_by_location.csv', index=False)
+df.to_csv(DATA_DIR / 'stations_by_location.csv', index=False)

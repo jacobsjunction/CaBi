@@ -8,13 +8,13 @@ import os
 import json
 import pandas as pd
 import matplotlib.pyplot as plt
-import sys
-sys.path.append('/path/to/CaBi')
 import cb
 import datetime
 import imageio
 import pytz
+import subprocess
 from glob import glob
+from config import GBFS_DIR, OUTPUT_DIR, FONTS
     
 upd_date =  datetime.date.today().strftime("%Y-%m-%d")
 end_chart_date = '2023-11-15'
@@ -51,9 +51,7 @@ stations = {
 
 short_ids = ['31904', '31948', '32232', '32600', '32601', '32602', '32603', '32604', '32605', '32606', '32607', '32608', '32609',  '31125']
 
-path = '/path/to/CaBi/'
-
-with open(f'{path}station_information.json') as f:
+with open(GBFS_DIR / 'station_information.json') as f:
     d = json.load(f)
     
 # Load the json data into a dictionary
@@ -68,7 +66,7 @@ station_ids = target_station_info['station_id'].values.tolist()
 
 capacity_by_station = target_station_info[['station_id', 'capacity', 'short_name']]
 ###############################################################################
-json_files = glob(f'{path}*station_status.json')
+json_files = glob(os.path.join(GBFS_DIR, '*station_status.json'))
 json_files.sort()
 
 dfs = []
@@ -133,8 +131,7 @@ for series_id in short_ids:
     ###############################################################################
     # Exhibit 1
     ###############################################################################
-    first_exhibit = cb.Exhibit([3,3], normal_font = '/path/to/CaBi/texgyreheros/texgyreheros-regular.otf', bold_font = '/path/to/CaBi/texgyreheros/texgyreheros-bold.otf', 
-                         italic_font = '/path/to/CaBi/texgyreheros/texgyreheros-italic.otf', bold_italic_font = '/path/to/CaBi/texgyreheros/texgyreheros-bolditalic.otf', h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
+    first_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
     first_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church")
     
     mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
@@ -164,15 +161,15 @@ for series_id in short_ids:
     
     first_exhibit.add_panel_footnotes("panel1", [f'Note: Data from {start_date_fmt} to {last_date_fmt}. The data indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author\'s calculations.'], y_pos = -.08)
     
-    first_exhibit.save_exhibit(f'{path}/{upd_date}_bike_supply_{series_id}.pdf')
+    first_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_bike_supply_{series_id}.pdf'))
 
-pdfs = glob(f'{upd_date}*.pdf')
+pdfs = glob(os.path.join(OUTPUT_DIR, f'{upd_date}_bike_supply_*.pdf'))
 pdfs.sort()
 
 for pdf in pdfs:
-    os.system(f'pdfcrop {pdf} {pdf}')
+    subprocess.run(['pdfcrop', pdf, pdf], check=True)
 
-os.system(f'pdftk {upd_date}_bike_supply_*.pdf cat output {upd_date}_cabi_bike_supply_falls_church.pdf')
+subprocess.run(['pdftk', *pdfs, 'cat', 'output', str(OUTPUT_DIR / f'{upd_date}_cabi_bike_supply_falls_church.pdf')], check=True)
 
 ###############################################################################
 df_31125 = series_31125.to_frame()
@@ -219,7 +216,7 @@ plt.tick_params(axis='x', top=False)
 # Adjust the subplot parameters to give more space between the footnote and the x-axis label
 plt.subplots_adjust(bottom=0.12)  # Adjust the bottom spacing
 
-plt.savefig(f'{path}hour_of_day_average_pct_avail.png', bbox_inches='tight', pad_inches=0.5)
+plt.savefig(OUTPUT_DIR / 'hour_of_day_average_pct_avail.png', bbox_inches='tight', pad_inches=0.5)
 
 # Show the plot
 plt.show()
@@ -275,13 +272,13 @@ for day in df_31125['day'].unique():
     # Adjust the subplot parameters to give more space between the footnote and the x-axis label
     plt.subplots_adjust(bottom=0.12)  # Adjust the bottom spacing
 
-    plt.savefig(f'{path}{day}_plot.png', bbox_inches='tight', pad_inches=0.5)
+    plt.savefig(OUTPUT_DIR / f'{day}_plot.png', bbox_inches='tight', pad_inches=0.5)
 
     # Show the plot
     plt.show()
 
 # Get all PNG files in the folder
-png_files = glob(f'{path}*-*-*_plot.png')
+png_files = glob(os.path.join(OUTPUT_DIR, '*-*-*_plot.png'))
 
 # Sort files if needed
 png_files.sort()
@@ -294,5 +291,5 @@ for file in png_files:
     images.append(imageio.imread(file))
 
 # Save the images as a gif
-gif_path = os.path.join(path, 'bike_availibility_per_day.gif')
+gif_path = os.path.join(OUTPUT_DIR, 'bike_availability_per_day.gif')
 imageio.mimsave(gif_path, images, duration=1)  # duration is in seconds per frame

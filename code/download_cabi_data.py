@@ -12,7 +12,8 @@ Created on Sun Aug 27 15:27:07 2023
 # The code does the following steps:
 
 # It defines a function to generate a list of month names based on a start and end date.
-# It sets some settings, such as whether to download the yearly files or not, and what is the main directory and the base URL for the data.
+# It sets some settings, such as whether to download the yearly files or not, and the base URL for the data.
+# Files go in raw/ (see config.py).
 # It defines a list of prefixes for the files to download, which are either the year or the month in YYYYMM format.
 # It loops through the prefixes and constructs the file name and URL for each prefix.
 # It downloads and saves the file content as a zip file in a subdirectory named ‘zip’.
@@ -25,6 +26,7 @@ import zipfile
 import datetime as dt
 import shutil 
 import logging
+from config import RAW_DIR
 from dateutil.relativedelta import relativedelta 
 
 # Settings
@@ -39,10 +41,7 @@ start_month = '202308'
 # End month of data to download
 end_month = '202309'
 
-main_dir = r'C:\path\to\capital_bikeshare_data'
 base_url = 'https://s3.amazonaws.com/capitalbikeshare-data/'
-
-os.chdir(f'{main_dir}')
 
 # Get the current date and time
 today_str = dt.datetime.now().strftime('%Y%m%d')
@@ -52,7 +51,7 @@ logger = logging.getLogger('my_logger')
 # Set the level of the logger to control what messages are logged
 logger.setLevel(logging.INFO)
 # Create a file handler object with the file name of your choice
-file_handler = logging.FileHandler(f'{today_str}_capital_bikeshare_data.log')
+file_handler = logging.FileHandler(RAW_DIR / f'{today_str}_capital_bikeshare_data.log')
 # Set the level of the file handler to control what messages are written to the file
 file_handler.setLevel(logging.INFO)
 # Create a formatter object with the format of your choice
@@ -92,8 +91,10 @@ for prefix in prefixes:
     file_name = prefix + '-capitalbikeshare-tripdata.zip'
     file_url = base_url + file_name
 
-    zip_path = os.path.join(main_dir, 'zip', file_name)
-    csv_path = os.path.join(main_dir, 'csv')
+    zip_path = os.path.join(RAW_DIR, 'zip', file_name)
+    csv_path = os.path.join(RAW_DIR, 'csv')
+    os.makedirs(os.path.dirname(zip_path), exist_ok=True)
+    os.makedirs(csv_path, exist_ok=True)
     
     # Download and save the file content
     file_content = requests.get(file_url).content

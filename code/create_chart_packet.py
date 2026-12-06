@@ -4,14 +4,10 @@ Created on Sun Aug 20 13:46:38 2023
 
 @author: jacob
 """
-import sys
-sys.path.append(r'C:\path\to\CaBi')
 import cb
 import pandas as pd
 from datetime import datetime, date
-
-chart_path = r'C:\path\to\CaBi'
-data_path = r'C:\path\to\capital_bikeshare_data'
+from config import RAW_DIR, DATA_DIR, OUTPUT_DIR, FONTS
 
 # Stations that have changed locations in Falls Church
 
@@ -38,7 +34,7 @@ mode = 'start'
 upd_date =  date.today().strftime("%Y-%m-%d")
 end_chart_date = '2023-10-31'
 
-df_long = pd.read_csv(f'{data_path}\{mode}_data.csv', low_memory=False)
+df_long = pd.read_csv(RAW_DIR / f'{mode}_data.csv', low_memory=False)
 
 station_names_by_id = {31948:'W&OD Trail & Langston Blvd',
                32600:'Founders Row/W Broad St & West St',
@@ -82,7 +78,7 @@ d = {31904: 'efc_metro', # East Falls Church Metro / Sycamore St & 19th St N (Fa
 df_export = df_wide.copy(deep=True)
 df_export = df_export.rename(columns=d)
 
-df_export.to_csv(rf'{chart_path}\fcc_bikeshare_monthly_totals_by_{mode}_station.csv')
+df_export.to_csv(DATA_DIR / f'fcc_bikeshare_monthly_totals_by_{mode}_station.csv')
 
 # True city stations
 columns_to_sum = [32600, 32601, 32602, 32603, 32604, 32605, 32606, 32607, 32608, 32609]
@@ -103,8 +99,7 @@ for col in df_wide.columns:
 ###############################################################################
 # Exhibit 1
 ###############################################################################
-first_exhibit = cb.Exhibit([3,3], normal_font = r'C:\path\to\texgyreheros\texgyreheros-regular.otf', bold_font = r'C:\path\to\texgyreheros\texgyreheros-bold.otf', 
-                     italic_font = r'C:\path\to\texgyreheros\texgyreheros-italic.otf', bold_italic_font = r'C:\path\to\texgyreheros\texgyreheros-bolditalic.otf', h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
+first_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
 first_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church\n(2019 to present)")
 
 mon = datetime.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
@@ -200,12 +195,11 @@ first_exhibit.add_panel_keylines("panel3", "2019-05-20", 190, ['Eden Center',
                                                  '#589BB2'
                                                  ])
 ###############################################################################
-first_exhibit.save_exhibit(fr'{chart_path}\{upd_date}_{mode}_falls_church_cabi_ridership.pdf')
+first_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_{mode}_falls_church_cabi_ridership.pdf'))
 ###############################################################################
 # Exhibit 1
 ###############################################################################
-second_exhibit = cb.Exhibit([3,3], normal_font = r'C:\path\to\texgyreheros\texgyreheros-regular.otf', bold_font = r'C:\path\to\texgyreheros\texgyreheros-bold.otf', 
-                     italic_font = r'C:\path\to\texgyreheros\texgyreheros-italic.otf', bold_italic_font = r'C:\path\to\texgyreheros\texgyreheros-bolditalic.otf', h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
+second_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
 second_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church\n(2019 to present)")
 
 mon = datetime.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
@@ -239,4 +233,4 @@ second_exhibit.add_panel_keylines("panel1", "2019-05-20", 1500, ['Falls Church s
                                                  '#589BB2',
                                                  ])
 
-second_exhibit.save_exhibit(fr'{chart_path}\{upd_date}_{mode}_falls_church_overall_cabi_ridership.pdf')
+second_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_{mode}_falls_church_overall_cabi_ridership.pdf'))
