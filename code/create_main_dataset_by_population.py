@@ -211,7 +211,7 @@ first_exhibit.add_exhibit_title("Capital Bikeshare Ridership\n(2019 to present)"
 
 mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
-first_exhibit.add_exhibit_captions('Jacob Williams', datetime.date.today().strftime(f'{mon} %#d, %Y'))
+first_exhibit.add_exhibit_captions('Jacob Williams', f'{mon} {datetime.date.today().day}, {datetime.date.today().year}')
 ###############################################################################
 # Panel 1
 ###############################################################################

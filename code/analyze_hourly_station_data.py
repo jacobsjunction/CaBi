@@ -147,7 +147,7 @@ else:
 
         mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
-        first_exhibit.add_exhibit_captions('Jacob Williams', datetime.date.today().strftime(f'{mon} %#d, %Y'))
+        first_exhibit.add_exhibit_captions('Jacob Williams', f'{mon} {datetime.date.today().day}, {datetime.date.today().year}')
         ###############################################################################
         # Panel 1
         ###############################################################################
@@ -203,7 +203,7 @@ hour_vals = df_hour_range.values.tolist()
 hours = pd.to_datetime(hours, unit="h")
 
 # Format the datetime object as a string with the 12 hour format and am/pm
-hours = hours.strftime("%-I %p")
+hours = hours.strftime("%I %p").str.lstrip("0")
 
 # Create a figure with 300 dpi
 plt.figure(dpi=300)
@@ -219,7 +219,9 @@ plt.xticks([0,5,9,13,17,21]) # set the x-axis ticks
 #plt.ylabel("Values")
 
 # Add a source note to the bar chart
-plt.figtext(0.12, -0.05, "Note: The data represent hourly averages, spanning from Aug. 2023\nto Nov. 2023, and indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author's calculations.")
+first, last = df_31125['date_time'].min(), df_31125['date_time'].max()
+span = f'{month_abbr(first)} {first.year} to {month_abbr(last)} {last.year}'
+plt.figtext(0.12, -0.02, f"Note: The data represent hourly averages, spanning from {span},\nand indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author's calculations.", va="top")
 
 # Remove the top x-axis tick marks
 plt.tick_params(axis='x', top=False)
@@ -254,7 +256,7 @@ for day in df_31125['day'].unique():
     hours = pd.to_datetime(hours, unit="h")
 
     # Format the datetime object as a string with the 12 hour format and am/pm
-    hours = hours.strftime("%-I %p")
+    hours = hours.strftime("%I %p").str.lstrip("0")
 
     # Create a figure with 300 dpi
     plt.figure(dpi=300)
@@ -263,7 +265,7 @@ for day in df_31125['day'].unique():
     plt.bar(hours,hour_vals,color='#69369E')
 
     day_fmt_month = month_abbr(day)
-    day_fmt = day_fmt_month + day.strftime(' %-d, %Y')
+    day_fmt = f'{day_fmt_month} {day.day}, {day.year}'
     
     day_name = get_day_of_week(day.year, day.month, day.day)
 
@@ -275,7 +277,7 @@ for day in df_31125['day'].unique():
     #plt.ylabel("Values")
 
     # Add a source note to the bar chart
-    plt.figtext(0.12, -0.05, "Note: The data indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author's calculations.")
+    plt.figtext(0.12, -0.02, "Note: The data indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author's calculations.", va="top")
 
     # Remove the top x-axis tick marks
     plt.tick_params(axis='x', top=False)

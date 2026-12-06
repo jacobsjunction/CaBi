@@ -136,6 +136,7 @@ for bar, value in zip(bars, y2023.values):
     ax.text(value + y2023.max() * 0.01, bar.get_y() + bar.get_height() / 2, f'{value:,.0f}',
             va='center', fontsize=9.5, color=INK)
 ax.set_xlim(0, y2023.max() * 1.12)
+ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
 ax.xaxis.grid(True, color=GRID, linewidth=0.8)
 ax.set_axisbelow(True)
 ax.tick_params(axis='y', length=0)

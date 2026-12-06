@@ -41,7 +41,7 @@ Run the scripts from the repo root, in this order:
 1. `python code/download_cabi_data.py`: downloads the monthly trip files into `raw/`. Set `start_month` and `end_month` at the top of the script, and `dl_year_files = True` for 2010 to 2017.
 2. `python code/create_main_dataset.py`: combines the trip files with Dask and uses Dask SQL to keep trips that start or end at the 13 stations (`raw/start_data.csv`, `raw/end_data.csv`).
 3. `python code/create_chart_packet.py`: monthly trips per station, written to `data/`. Set `mode = 'end'` for trips by end station.
-4. `python code/get_stations_by_location.py`: looks up the jurisdiction of every station (`data/stations_by_location.csv`). The script waits two seconds between requests to respect Nominatim's limits, so this takes about half an hour for 878 stations.
+4. `python code/get_stations_by_location.py`: looks up the jurisdiction of every station (`data/stations_by_location.csv`). The script waits two seconds between requests to respect Nominatim's limits, so this takes about 45 minutes for 878 stations.
 5. `CENSUS_API_KEY=<your key> python code/get_population_data.py`: 2020 population for the seven jurisdictions (`data/population_by_place.csv`).
 6. `python code/create_main_dataset_by_population.py`: monthly trips per 1,000 residents (`data/ridership_per_capita.csv`).
 7. `python code/make_readme_charts.py`: the charts above, from the CSVs in `data/`. This step alone needs no downloads.

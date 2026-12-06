@@ -112,7 +112,7 @@ first_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church\n(2019 to pre
 
 mon = datetime.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
-first_exhibit.add_exhibit_captions('Jacob Williams', datetime.today().strftime(f'{mon} %#d, %Y'))
+first_exhibit.add_exhibit_captions('Jacob Williams', f'{mon} {datetime.today().day}, {datetime.today().year}')
 ###############################################################################
 # Panel 1
 ###############################################################################
@@ -212,7 +212,7 @@ second_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church\n(2019 to pr
 
 mon = datetime.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
-second_exhibit.add_exhibit_captions('Jacob Williams', datetime.today().strftime(f'{mon} %#d, %Y'))
+second_exhibit.add_exhibit_captions('Jacob Williams', f'{mon} {datetime.today().day}, {datetime.today().year}')
 ###############################################################################
 # Panel 1
 ###############################################################################
