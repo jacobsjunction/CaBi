@@ -49,7 +49,9 @@ df = pd.DataFrame(data)
 # Apply the custom function to the lat and long columns using np.vectorize
 df['jurisdiction'] = np.vectorize(get_county_or_city)(df['lat'], df['lon'])
 
-df['jurisdiction'] = df['jurisdiction'].replace(['None', 'Fairfax (city)'], 'Falls Church City')
+# Independent cities come back with no county. Nominatim now names Falls Church
+# as the city, so map that to the Census name too.
+df['jurisdiction'] = df['jurisdiction'].replace(['None', 'Fairfax (city)', 'Falls Church'], 'Falls Church City')
 
 df.jurisdiction.value_counts()
 
