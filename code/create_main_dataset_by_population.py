@@ -180,7 +180,8 @@ merged.to_csv(DATA_DIR / 'ridership_per_capita.csv', index=False)
 try:
     import cb
 except ImportError:
-    sys.exit('Wrote data/ridership_per_capita.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
+    print('Wrote data/ridership_per_capita.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
+    sys.exit(0)
 
 # Pivot the grouped dataframe to have city as columns and month as index
 df_pivoted = merged.pivot(index='date', columns='jurisdiction', values='rider_rate')

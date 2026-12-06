@@ -85,7 +85,8 @@ df_export.to_csv(DATA_DIR / f'fcc_bikeshare_monthly_totals_by_{mode}_station.csv
 try:
     import cb
 except ImportError:
-    sys.exit(f'Wrote data/fcc_bikeshare_monthly_totals_by_{mode}_station.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
+    print(f'Wrote data/fcc_bikeshare_monthly_totals_by_{mode}_station.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
+    sys.exit(0)
 
 # True city stations
 columns_to_sum = [32600, 32601, 32602, 32603, 32604, 32605, 32606, 32607, 32608, 32609]
