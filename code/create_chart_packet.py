@@ -4,7 +4,7 @@ Created on Sun Aug 20 13:46:38 2023
 
 @author: jacob
 """
-import cb
+import sys
 import pandas as pd
 from datetime import datetime, date
 from config import RAW_DIR, DATA_DIR, OUTPUT_DIR, FONTS
@@ -79,6 +79,13 @@ df_export = df_wide.copy(deep=True)
 df_export = df_export.rename(columns=d)
 
 df_export.to_csv(DATA_DIR / f'fcc_bikeshare_monthly_totals_by_{mode}_station.csv')
+
+# The PDF exhibits below are drawn with cb, a plotting module that is not in
+# this repo. Without it, stop here: the CSV above is the result.
+try:
+    import cb
+except ImportError:
+    sys.exit(f'Wrote data/fcc_bikeshare_monthly_totals_by_{mode}_station.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
 
 # True city stations
 columns_to_sum = [32600, 32601, 32602, 32603, 32604, 32605, 32606, 32607, 32608, 32609]

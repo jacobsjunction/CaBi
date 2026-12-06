@@ -19,8 +19,8 @@ Created on Sat Aug 19 12:30:25 2023
 # ['ride_id', 'rideable_type', 'started_at', 'ended_at', 'start_station_name', 
 # 'start_station_id', 'end_station_name', 'end_station_id', 'start_lat', 'start_lng',
 #  'end_lat', 'end_lng', 'member_casual']
-import cb
 import os
+import sys
 import pandas as pd
 import dask.dataframe as dd
 import matplotlib.pyplot as plt
@@ -170,6 +170,13 @@ merged['rider_rate'] = merged['sum_of_rows'] / merged['pop_2020'] * 1000
 merged = merged[['date', 'jurisdiction', 'rider_rate']]
 
 merged.to_csv(DATA_DIR / 'ridership_per_capita.csv', index=False)
+
+# The PDF exhibits below are drawn with cb, a plotting module that is not in
+# this repo. Without it, stop here: the CSV above is the result.
+try:
+    import cb
+except ImportError:
+    sys.exit('Wrote data/ridership_per_capita.csv. The PDF exhibits need the cb plotting module, which is not in this repo.')
 
 # Pivot the grouped dataframe to have city as columns and month as index
 df_pivoted = merged.pivot(index='date', columns='jurisdiction', values='rider_rate')

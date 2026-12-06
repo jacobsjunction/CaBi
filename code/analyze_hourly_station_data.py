@@ -8,13 +8,17 @@ import os
 import json
 import pandas as pd
 import matplotlib.pyplot as plt
-import cb
 import datetime
-import imageio
+import imageio.v2 as imageio
 import pytz
 import subprocess
 from glob import glob
 from config import GBFS_DIR, OUTPUT_DIR, FONTS
+
+try:
+    import cb  # draws the PDF exhibits; not in this repo
+except ImportError:
+    cb = None
     
 upd_date =  datetime.date.today().strftime("%Y-%m-%d")
 end_chart_date = '2023-11-15'
@@ -31,6 +35,10 @@ def get_day_of_week(year, month, day):
 
     # Return the corresponding day name
     return days[day_of_week_num]
+
+def month_abbr(d):
+    # Month abbreviations as in the chart notes: Aug., Sept., but May, June, July
+    return d.strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
 stations = {
     31904: "East Falls Church Metro (Arlington)",
@@ -126,50 +134,53 @@ for col in df_wide.columns:
     # Use the globals() function to create a global variable with the new series name
     globals()['series_' + str(col)] = df_wide[col].dropna()
     
-for series_id in short_ids: 
-    series = df_wide[series_id].dropna()
-    ###############################################################################
-    # Exhibit 1
-    ###############################################################################
-    first_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
-    first_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church")
-    
-    mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
-    
-    first_exhibit.add_exhibit_captions('Jacob Williams', datetime.date.today().strftime(f'{mon} %#d, %Y'))
-    ###############################################################################
-    # Panel 1
-    ###############################################################################
-    first_exhibit.add_panel_ts("panel1", ["2023-08-25", end_chart_date], 0, 0, v_end = 3)
-    title = stations[int(series_id)]
-    first_exhibit.add_panel_title("panel1", f'Percentage of Available Bikes at {title} Station')
-    #first_exhibit.add_panel_captions("panel1", 'Monthly', 'Rides')
-    
-    first_exhibit.plot_panel_ts_line("panel1", series, line_color = '#69369E')
-    
-    first_exhibit.format_panel_numaxis("panel1", num_range = [0, 100], tick_pos = range(0, 100, 20))
-    first_exhibit.format_panel_ts_xaxis("panel1", mark_years=True, major_pos = cb.gen_ts_tick_label_range("2023-08-25", end_chart_date, "M"),
-                                        label_dates = cb.gen_ts_tick_label_range("2023-08-25", end_chart_date, "M"), label_fmt='%b.')
-    
-    start_date = series.index.min()
-    start_date_fmt_month = cb.format_month_irregular(start_date)
-    start_date_fmt = start_date_fmt_month + start_date.strftime(' %Y')
-    
-    last_date = series.index.max()
-    last_date_fmt_month = cb.format_month_irregular(last_date)
-    last_date_fmt = last_date_fmt_month + last_date.strftime(' %Y')
-    
-    first_exhibit.add_panel_footnotes("panel1", [f'Note: Data from {start_date_fmt} to {last_date_fmt}. The data indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author\'s calculations.'], y_pos = -.08)
-    
-    first_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_bike_supply_{series_id}.pdf'))
+if cb is None:
+    print('Skipping the PDF exhibits: they need the cb plotting module, which is not in this repo.')
+else:
+    for series_id in short_ids: 
+        series = df_wide[series_id].dropna()
+        ###############################################################################
+        # Exhibit 1
+        ###############################################################################
+        first_exhibit = cb.Exhibit([3,3], **FONTS, h_space = .4) #h_space argument adds vertical space between charts to make room for footnotes
+        first_exhibit.add_exhibit_title("Capital Bikeshare in Falls Church")
 
-pdfs = glob(os.path.join(OUTPUT_DIR, f'{upd_date}_bike_supply_*.pdf'))
-pdfs.sort()
+        mon = datetime.date.today().strftime("%b.").replace("May.", "May").replace("Jun.", "June").replace("Jul.", "July").replace("Sep.", "Sept.")
 
-for pdf in pdfs:
-    subprocess.run(['pdfcrop', pdf, pdf], check=True)
+        first_exhibit.add_exhibit_captions('Jacob Williams', datetime.date.today().strftime(f'{mon} %#d, %Y'))
+        ###############################################################################
+        # Panel 1
+        ###############################################################################
+        first_exhibit.add_panel_ts("panel1", ["2023-08-25", end_chart_date], 0, 0, v_end = 3)
+        title = stations[int(series_id)]
+        first_exhibit.add_panel_title("panel1", f'Percentage of Available Bikes at {title} Station')
+        #first_exhibit.add_panel_captions("panel1", 'Monthly', 'Rides')
 
-subprocess.run(['pdftk', *pdfs, 'cat', 'output', str(OUTPUT_DIR / f'{upd_date}_cabi_bike_supply_falls_church.pdf')], check=True)
+        first_exhibit.plot_panel_ts_line("panel1", series, line_color = '#69369E')
+
+        first_exhibit.format_panel_numaxis("panel1", num_range = [0, 100], tick_pos = range(0, 100, 20))
+        first_exhibit.format_panel_ts_xaxis("panel1", mark_years=True, major_pos = cb.gen_ts_tick_label_range("2023-08-25", end_chart_date, "M"),
+                                            label_dates = cb.gen_ts_tick_label_range("2023-08-25", end_chart_date, "M"), label_fmt='%b.')
+
+        start_date = series.index.min()
+        start_date_fmt_month = cb.format_month_irregular(start_date)
+        start_date_fmt = start_date_fmt_month + start_date.strftime(' %Y')
+
+        last_date = series.index.max()
+        last_date_fmt_month = cb.format_month_irregular(last_date)
+        last_date_fmt = last_date_fmt_month + last_date.strftime(' %Y')
+
+        first_exhibit.add_panel_footnotes("panel1", [f'Note: Data from {start_date_fmt} to {last_date_fmt}. The data indicate the bike supply available at the start of each hour.\nSource: Capital Bikeshare and author\'s calculations.'], y_pos = -.08)
+
+        first_exhibit.save_exhibit(str(OUTPUT_DIR / f'{upd_date}_bike_supply_{series_id}.pdf'))
+
+    pdfs = glob(os.path.join(OUTPUT_DIR, f'{upd_date}_bike_supply_*.pdf'))
+    pdfs.sort()
+
+    for pdf in pdfs:
+        subprocess.run(['pdfcrop', pdf, pdf], check=True)
+
+    subprocess.run(['pdftk', *pdfs, 'cat', 'output', str(OUTPUT_DIR / f'{upd_date}_cabi_bike_supply_falls_church.pdf')], check=True)
 
 ###############################################################################
 df_31125 = series_31125.to_frame()
@@ -251,7 +262,7 @@ for day in df_31125['day'].unique():
     # Create a bar chart with the months as the x-axis and the values as the y-axis
     plt.bar(hours,hour_vals,color='#69369E')
 
-    day_fmt_month = cb.format_month_irregular(day)
+    day_fmt_month = month_abbr(day)
     day_fmt = day_fmt_month + day.strftime(' %-d, %Y')
     
     day_name = get_day_of_week(day.year, day.month, day.day)
