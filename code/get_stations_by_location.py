@@ -38,7 +38,8 @@ def get_county_or_city(lat, lon):
             # If both county and city names are not available, return None
             return None
         
-geolocator = Nominatim (user_agent="my_app_name")
+# Nominatim asks each app to identify itself with its own user agent
+geolocator = Nominatim(user_agent="cabi-station-jurisdictions")
 
 # Station information file with coordinates
 data = requests.get('https://gbfs.lyft.com/gbfs/1.1/dca-cabi/en/station_information.json').json()['data']['stations']

@@ -18,7 +18,7 @@ Created on Sun Aug 27 15:27:07 2023
 # It loops through the prefixes and constructs the file name and URL for each prefix.
 # It downloads and saves the file content as a zip file in a subdirectory named ‘zip’.
 # It opens and extracts the zip file to another subdirectory named ‘csv’.
-# It fixes a typo in the original csv file name for January 2018 by copying it to a new file name.
+# It fixes a typo in the original csv file name for January 2018 by renaming the file.
 
 import os
 import requests
@@ -108,10 +108,11 @@ for prefix in prefixes:
         for file_name in zip_ref.namelist():
             if file_name.endswith('.csv') and '/' not in file_name:
                 zip_ref.extract(file_name, csv_path)
-                logging.info(f'Extracted {file_name} successfully.')
+                logger.info(f'Extracted {file_name} successfully.')
     
         logger.info(f'Unzipped {zip_path} successfully.')
             
     if prefix == '201801':
-        # Fix typo in original csv file name by copying it to a new file name
-        shutil.copy(os.path.join(csv_path, prefix + '_capitalbikeshare_tripdata.csv'), os.path.join(csv_path, prefix + '-capitalbikeshare_tripdata.csv'))
+        # Fix typo in original csv file name. Rename rather than copy: a leftover
+        # file without the dash breaks the file-date parsing in the dataset scripts.
+        shutil.move(os.path.join(csv_path, prefix + '_capitalbikeshare_tripdata.csv'), os.path.join(csv_path, prefix + '-capitalbikeshare_tripdata.csv'))
