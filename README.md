@@ -1,42 +1,57 @@
 # CaBi
-This is a GitHub repo with scripts to analyze Capital Bikeshare data. The data has info on bike trips in the D.C. area. The scripts use Python and Dask to read, clean, transform, and query the data with SQL. The repo shows how to use Dask and Dask SQL for large datasets. The repo also has some query and visualization examples.
 
-<p align="center">
-  <img src="bike_dc_pic.jpg" width="350">
-</p>
+Python scripts that turn Capital Bikeshare's public trip files into monthly ridership by station and by jurisdiction, using Dask and Dask SQL for the raw data.
+The charts below cover ridership per resident across the system's seven jurisdictions and the 13 stations in and around the City of Falls Church, Virginia.
 
-## File Descriptions
+Data snapshot through October 2023.
 
-- `README.md`: Provides an overview and instructions for using the files in the repository.
+## Results
 
-- `bike_dc_pic.jpg`: An image of a bike against the DC landscape.
+![Trips per 1,000 residents in an average month of 2023, by jurisdiction](images/trips_per_resident_2023.png)
 
-- `create_chart_packet.py`: A Python script for generating a set of charts from the data.
+In 2023, Washington, D.C., averaged about 450 trips a month per 1,000 residents, four times Arlington's rate and ten times Alexandria's; Montgomery, Prince George's and Fairfax counties stayed under 5.
 
-- `create_main_dataset.py`: A Python script for creating the main dataset used in the analysis.
+![Trips started each month in and around Falls Church, May 2019 to Oct. 2023](images/falls_church_monthly_trips.png)
 
-- `create_main_dataset_by_population.py`: This script likely refines the main dataset by including population data.
+Trips from the city's stations were up 37% from June to October 2023 over the same months of 2019, but the eight stations open in both years were up only 3%; the rest is Eden Center and Founders Row, which the data counts only at their current sites.
 
-- `download_cabi_data.py`: A script for downloading Capital Bikeshare (CaBi) data.
+![Trips started at each station, Jan. to Oct. 2023](images/trips_by_station_2023.png)
 
-- `get_population_data.py`: A Python script for retrieving population data to be merged with the main dataset.
+East Falls Church Metro, just over the city line in Arlington, started 2,738 of the 10,000 trips at these 13 stations from January to October 2023, and Founders Row was the busiest station inside the city.
 
-- `get_stations_by_location.py`: This script may be used to generate a dataset of bike-sharing stations categorized by location.
+The full chart packets from November 2023 are in [charts/](charts/) as PDFs, including the share of bikes available at each station by hour from August to November 2023.
 
-- `analyze_hourly_station_data.py`: A Python script designed to analyze hourly station status data, calculating and visualizing the percentage of available bikes at each station through informative charts.
+## Data sources
 
-- `fcc_bikeshare_monthly_totals_by_end_station.csv`: A CSV file containing monthly total data categorized by the end station of bike trips.
+- Capital Bikeshare trip history: [system data](https://capitalbikeshare.com/system-data), [file index](https://s3.amazonaws.com/capitalbikeshare-data/index.html). Used under the [Capital Bikeshare Data License Agreement](https://capitalbikeshare.com/data-license-agreement).
+- Capital Bikeshare live station feed ([GBFS](https://gbfs.lyft.com/gbfs/1.1/dca-cabi/gbfs.json)): station locations and capacity, and the bike counts saved each hour.
+- U.S. Census Bureau, [2020 Demographic and Housing Characteristics File](https://api.census.gov/data/2020/dec/dhc.html): population by county. The API needs a free [key](https://api.census.gov/data/key_signup.html).
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) through [Nominatim](https://nominatim.org/): the jurisdiction of each station. © OpenStreetMap contributors.
 
-- `fcc_bikeshare_monthly_totals_by_start_station.csv`: A CSV file containing monthly total data categorized by the start station of bike trips.
+## Running it
 
-## Usage
+Use Python 3.12; the pinned Dask stack predates 3.13.
 
-Each script can be run independently to perform the task described by its filename. Ensure that you have the necessary Python environment and dependencies installed.
+```
+pip install -r requirements.txt
+```
 
-## Contributing
+Run the scripts from the repo root, in this order:
 
-Contributions to this project are welcome. Please refer to the CONTRIBUTING.md file for guidelines.
+1. `python code/download_cabi_data.py`: downloads the monthly trip files into `raw/`. Set `start_month` and `end_month` at the top of the script, and `dl_year_files = True` for 2010 to 2017.
+2. `python code/create_main_dataset.py`: combines the trip files with Dask and uses Dask SQL to keep trips that start or end at the 13 stations (`raw/start_data.csv`, `raw/end_data.csv`).
+3. `python code/create_chart_packet.py`: monthly trips per station, written to `data/`. Set `mode = 'end'` for trips by end station.
+4. `python code/get_stations_by_location.py`: looks up the jurisdiction of every station (`data/stations_by_location.csv`). The script waits two seconds between requests to respect Nominatim's limits, so this takes about half an hour for 878 stations.
+5. `CENSUS_API_KEY=<your key> python code/get_population_data.py`: 2020 population for the seven jurisdictions (`data/population_by_place.csv`).
+6. `python code/create_main_dataset_by_population.py`: monthly trips per 1,000 residents (`data/ridership_per_capita.csv`).
+7. `python code/make_readme_charts.py`: the charts above, from the CSVs in `data/`. This step alone needs no downloads.
+
+For the hourly bike supply, run `python code/save_station_status.py` once an hour (cron works) to save snapshots of the live feed into `raw/gbfs/`, then `python code/analyze_hourly_station_data.py` for the hourly charts and a GIF in `output/`.
+
+File locations are set in `code/config.py`. Set `CABI_RAW_DIR` to keep the raw downloads, several GB for the full history, outside the repo.
+
+The PDF chart packets were drawn with `cb`, a plotting module that is not in this repo. Without it, the scripts write their CSVs and skip the PDFs.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE.md file for details.
+MIT. See [LICENSE](LICENSE).
