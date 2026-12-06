@@ -1,0 +1,12 @@
+dask[dataframe]==2024.5.0
+distributed==2024.5.0
+dask-sql==2024.5.0
+pandas==2.2.2
+numpy==1.26.4
+pyarrow==16.1.0
+matplotlib==3.9.0
+requests
+python-dateutil
+pytz
+geopy
+imageio>=2.28
