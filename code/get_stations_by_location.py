@@ -8,53 +8,48 @@ Created on Sat Aug 19 16:51:36 2023
 
 import requests
 import pandas as pd
-import numpy as np
+from geopy.exc import GeopyError
 from geopy.geocoders import Nominatim
 from time import sleep
 from config import DATA_DIR
 
-# Define a custom function that returns county or city name
+# Return the county, or the city for an independent city. None when the
+# lookup fails or the address has neither.
 def get_county_or_city(lat, lon):
+    print(lat, lon)
+    # Nominatim allows one request a second
+    sleep(2)
     try:
-        print(lat, lon)
-        sleep(2)
-        # Reverse geocode the coordinates
         location = geolocator.reverse((lat, lon))
-        # access the raw JSON data
-        data = location.raw
-        # Get the address components
-        address = data['address']
-        # Try to get the county name
-        county = address['county']
-        # Return the county name
-        return county
-    except:
-        try:
-            # If county name is not available, try to get the city name
-            city = address['city']
-            # Return the city name
-            return city
-        except:
-            # If both county and city names are not available, return None
-            return None
-        
-# Nominatim asks each app to identify itself with its own user agent
-geolocator = Nominatim(user_agent="cabi-station-jurisdictions")
+    except GeopyError as error:
+        print(f'  lookup failed: {error}')
+        return None
+    if location is None:
+        return None
+    address = location.raw.get('address', {})
+    return address.get('county') or address.get('city')
+
+# Nominatim asks each app to identify itself with its own user agent. The
+# default timeout is one second, which a busy server often misses.
+geolocator = Nominatim(user_agent="cabi-station-jurisdictions", timeout=10)
 
 # Station information file with coordinates
 data = requests.get('https://gbfs.lyft.com/gbfs/1.1/dca-cabi/en/station_information.json').json()['data']['stations']
 
 df = pd.DataFrame(data)
 
-# Apply the custom function to the lat and long columns using np.vectorize
-df['jurisdiction'] = np.vectorize(get_county_or_city)(df['lat'], df['lon'])
+df['jurisdiction'] = [get_county_or_city(lat, lon) for lat, lon in zip(df['lat'], df['lon'])]
 
-# Independent cities come back with no county. Nominatim now names Falls Church
-# as the city, so map that to the Census name too.
-df['jurisdiction'] = df['jurisdiction'].replace(['None', 'Fairfax (city)', 'Falls Church'], 'Falls Church City')
+# Independent cities come back as a city with no county. Use the Census name
+# for Falls Church so its stations join with the population data. Stations
+# outside the seven jurisdictions in population_by_place.csv, such as the
+# City of Fairfax, drop out of that join.
+df['jurisdiction'] = df['jurisdiction'].replace('Falls Church', 'Falls Church City')
 
-df.jurisdiction.value_counts()
+failed = df['jurisdiction'].isna().sum()
+if failed:
+    print(f'{failed} of {len(df)} stations have no jurisdiction. They are left blank and drop out of the per-resident numbers.')
 
-df.jurisdiction.value_counts().sum() # 737 stations
+print(df['jurisdiction'].value_counts(dropna=False))
 
 df.to_csv(DATA_DIR / 'stations_by_location.csv', index=False)
