@@ -19,7 +19,7 @@ Trips from the city's stations were up 37% from June to October 2023 over the sa
 
 East Falls Church Metro, just over the city line in Arlington, started 2,738 of the 10,000 trips at these 13 stations from January to October 2023, and Founders Row was the busiest station inside the city.
 
-The full chart packets from November 2023 are in [charts/](charts/) as PDFs, including the share of bikes available at each station by hour from August to November 2023.
+The full chart packets from November 2023 are in [charts/](charts/) as PDFs, including the share of bikes available at each station by hour from August to November 2023. The per-resident PDF predates a fix to the station lookup: its Falls Church City line leaves out one of the city's stations (State Theatre, later Eden Center) and runs about 7% low.
 
 ## Data sources
 
