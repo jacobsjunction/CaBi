@@ -22,6 +22,10 @@ Created on Sat Aug 19 12:30:25 2023
 import os
 import sys
 import pandas as pd
+import dask
+# dask-sql needs the classic Dask dataframe; switch off the newer query
+# planner before dask.dataframe is imported
+dask.config.set({'dataframe.query-planning': False})
 import dask.dataframe as dd
 import matplotlib.pyplot as plt
 import datetime

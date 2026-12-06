@@ -303,4 +303,4 @@ for file in png_files:
 
 # Save the images as a gif
 gif_path = os.path.join(OUTPUT_DIR, 'bike_availability_per_day.gif')
-imageio.mimsave(gif_path, images, duration=1)  # duration is in seconds per frame
+imageio.mimsave(gif_path, images, duration=1000)  # milliseconds per frame
