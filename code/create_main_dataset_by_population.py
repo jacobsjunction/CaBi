@@ -174,7 +174,7 @@ merged['rider_rate'] = merged['sum_of_rows'] / merged['pop_2020'] * 1000
 
 merged = merged[['date', 'jurisdiction', 'rider_rate']]
 
-merged.to_csv(rf'{path}\ridership_per_capita', index=False)
+merged.to_csv(rf'{path}\ridership_per_capita.csv', index=False)
 
 # Pivot the grouped dataframe to have city as columns and month as index
 df_pivoted = merged.pivot(index='date', columns='jurisdiction', values='rider_rate')
@@ -249,4 +249,4 @@ first_exhibit.add_panel_keylines("panel1", "2020-01-20", 600, ['Washington, D.C.
                                                  '#000000'
                                                  ])
 ###############################################################################
-first_exhibit.save_exhibit(fr'{chart_path}\{upd_date}_cabi_ridership_per_capita.pdf')
+first_exhibit.save_exhibit(fr'{path}\{upd_date}_cabi_ridership_per_capita.pdf')
